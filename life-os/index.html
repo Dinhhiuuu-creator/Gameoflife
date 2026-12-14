@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="vi" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Life OS — Bảng Trạng Thái Nhân Vật</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="./shared/styles.css" />
+</head>
+<body class="antialiased selection:bg-cyan-500/30">
+  <div id="lifeos-navbar"></div>
+
+  <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-8">
+    <!-- Hero: Character Arc & Status -->
+    <section class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+      <div class="lg:col-span-2 glass-card p-6 relative overflow-hidden">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6">
+          <div>
+            <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold bg-violet-500/15 text-violet-300 border border-violet-500/30 mb-2">
+              🎭 Character Arc • Season Hiện Tại
+            </span>
+            <h1 id="char-title" class="text-2xl sm:text-3xl font-bold text-white tracking-tight">Chiến binh Tốt nghiệp</h1>
+            <p id="season-desc" class="text-sm text-slate-400 mt-1"></p>
+          </div>
+          <div class="flex flex-col sm:items-end gap-2">
+            <select id="season-select" class="bg-slate-900 border border-slate-700 text-slate-200 text-sm rounded-lg px-3 py-2 focus:outline-none focus:border-cyan-500"></select>
+            <div class="text-xs text-slate-400">
+              Level <span id="char-level" class="text-cyan-400 font-bold">7</span> •
+              XP <span id="char-xp" class="text-slate-200">420/600</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Core 3 Stats vs Season Targets -->
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+          <div class="bg-slate-900/70 border border-slate-800 rounded-xl p-4">
+            <div class="flex justify-between items-center text-xs text-slate-400 mb-1">
+              <span>❤️ Sức khỏe (HP)</span>
+              <span id="target-health" class="text-emerald-400">Mục tiêu: 85%</span>
+            </div>
+            <div class="text-2xl font-bold text-white mb-2"><span id="stat-hp">82</span><span class="text-sm text-slate-500">/100</span></div>
+            <div class="w-full h-2 bg-slate-800 rounded-full overflow-hidden">
+              <div id="bar-hp" class="h-full bg-gradient-to-r from-emerald-500 to-teal-400 transition-all duration-500" style="width: 82%"></div>
+            </div>
+          </div>
+
+          <div class="bg-slate-900/70 border border-slate-800 rounded-xl p-4">
+            <div class="flex justify-between items-center text-xs text-slate-400 mb-1">
+              <span>🧠 Trí lực (Focus)</span>
+              <span id="target-mind" class="text-cyan-400">Mục tiêu: 90%</span>
+            </div>
+            <div class="text-2xl font-bold text-white mb-2"><span id="stat-mind">76</span><span class="text-sm text-slate-500">%</span></div>
+            <div class="w-full h-2 bg-slate-800 rounded-full overflow-hidden">
+              <div id="bar-mind" class="h-full bg-gradient-to-r from-cyan-500 to-blue-400 transition-all duration-500" style="width: 76%"></div>
+            </div>
+          </div>
+
+          <div class="bg-slate-900/70 border border-slate-800 rounded-xl p-4">
+            <div class="flex justify-between items-center text-xs text-slate-400 mb-1">
+              <span>🤝 Mối quan hệ</span>
+              <span id="target-social" class="text-violet-400">Mục tiêu: 75%</span>
+            </div>
+            <div class="text-2xl font-bold text-white mb-2"><span id="stat-social">74</span><span class="text-sm text-slate-500">%</span></div>
+            <div class="w-full h-2 bg-slate-800 rounded-full overflow-hidden">
+              <div id="bar-social" class="h-full bg-gradient-to-r from-violet-500 to-fuchsia-400 transition-all duration-500" style="width: 74%"></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="mt-4 flex flex-wrap items-center justify-between gap-3 pt-4 border-t border-slate-800/80 text-xs text-slate-400">
+          <div class="flex items-center gap-4">
+            <span>⚠️ Rủi ro mệt mỏi: <strong id="stat-fatigue" class="text-amber-400">15%</strong></span>
+            <span>🪙 Credits hiện có: <strong id="stat-credits" class="text-amber-300">180 xu</strong></span>
+          </div>
+          <button id="btn-reset-demo" class="text-slate-500 hover:text-rose-400 transition">↺ Khôi phục dữ liệu mẫu</button>
+        </div>
+      </div>
+
+      <!-- Yesterday Benchmark -->
+      <div class="glass-card p-6 flex flex-col justify-between">
+        <div>
+          <div class="flex items-center justify-between mb-3">
+            <h2 class="text-base font-bold text-white flex items-center gap-2">
+              <span>🪞</span> Bản thân ngày hôm qua
+            </h2>
+            <span class="text-[11px] px-2 py-0.5 rounded bg-cyan-500/10 text-cyan-300 border border-cyan-500/20">Không so với ai khác</span>
+          </div>
+          <p class="text-xs text-slate-400 mb-4">Thời gian là đơn vị đo lường gốc. Hôm nay vượt hôm qua là bạn đã thắng.</p>
+          <div id="benchmark-list" class="space-y-3"></div>
+        </div>
+        <div class="mt-4 pt-3 border-t border-slate-800 text-xs text-slate-400 flex justify-between items-center">
+          <span>Tổng thời gian đầu tư hôm nay:</span>
+          <span id="total-time-today" class="text-sm font-bold text-emerald-400">0 giờ</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- 3 Dedicated Web Routes -->
+    <section>
+      <div class="flex items-center justify-between mb-4">
+        <h2 class="text-lg font-bold text-white">3 Phân hệ Chuyên biệt (Web Routes)</h2>
+        <span class="text-xs text-slate-400">Kết nối chung 1 cơ sở dữ liệu Life OS</span>
+      </div>
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+        <!-- Route 1 -->
+        <a href="./quest-hub/index.html" class="glass-card glass-card-hover p-6 block group">
+          <div class="flex items-center justify-between mb-4">
+            <div class="w-12 h-12 rounded-xl bg-amber-500/15 border border-amber-500/30 flex items-center justify-center text-2xl">⚔️</div>
+            <span class="text-xs font-mono text-amber-400 bg-amber-500/10 px-2.5 py-1 rounded-full">/quest-hub</span>
+          </div>
+          <h3 class="text-lg font-bold text-white group-hover:text-amber-300 transition">1. Quest Hub</h3>
+          <p class="text-sm text-slate-400 mt-1 mb-4">Trò chơi Ngắn & Dài hạn, bộ đếm ngược thời gian thực, bảng Lựa chọn – Hậu quả và Kho Phần thưởng.</p>
+          <div id="preview-quest" class="text-xs text-slate-300 bg-slate-900/70 rounded-lg p-3 border border-slate-800"></div>
+        </a>
+
+        <!-- Route 2 -->
+        <a href="./bio-tracker/index.html" class="glass-card glass-card-hover p-6 block group">
+          <div class="flex items-center justify-between mb-4">
+            <div class="w-12 h-12 rounded-xl bg-cyan-500/15 border border-cyan-500/30 flex items-center justify-center text-2xl">🧬</div>
+            <span class="text-xs font-mono text-cyan-400 bg-cyan-500/10 px-2.5 py-1 rounded-full">/bio-tracker</span>
+          </div>
+          <h3 class="text-lg font-bold text-white group-hover:text-cyan-300 transition">2. 3D Bio Tracker</h3>
+          <p class="text-sm text-slate-400 mt-1 mb-4">Mô hình cơ thể người 3D tương tác từng vùng (raycasting), cảnh báo cam/đỏ, cân nặng, chiều cao & tâm trí.</p>
+          <div id="preview-bio" class="text-xs text-slate-300 bg-slate-900/70 rounded-lg p-3 border border-slate-800"></div>
+        </a>
+
+        <!-- Route 3 -->
+        <a href="./social-graph/index.html" class="glass-card glass-card-hover p-6 block group">
+          <div class="flex items-center justify-between mb-4">
+            <div class="w-12 h-12 rounded-xl bg-violet-500/15 border border-violet-500/30 flex items-center justify-center text-2xl">🕸️</div>
+            <span class="text-xs font-mono text-violet-400 bg-violet-500/10 px-2.5 py-1 rounded-full">/social-graph</span>
+          </div>
+          <h3 class="text-lg font-bold text-white group-hover:text-violet-300 transition">3. Social Graph</h3>
+          <p class="text-sm text-slate-400 mt-1 mb-4">Đồ thị mạng lưới 4 cụm quan hệ, đường nối 3 màu (Xanh/Vàng/Đỏ) và thẻ hồ sơ tương tác chi tiết.</p>
+          <div id="preview-social" class="text-xs text-slate-300 bg-slate-900/70 rounded-lg p-3 border border-slate-800"></div>
+        </a>
+      </div>
+    </section>
+
+    <!-- Instant Feedback Log & Quick Decision Preview -->
+    <section class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+      <div class="glass-card p-6">
+        <div class="flex items-center justify-between mb-4">
+          <h2 class="text-base font-bold text-white">⚡ Nhật ký Phản hồi Tức thì (Instant Feedback)</h2>
+        </div>
+        <div id="activity-log" class="space-y-2.5 max-h-64 overflow-y-auto pr-1"></div>
+      </div>
+
+      <div class="glass-card p-6">
+        <div class="flex items-center justify-between mb-4">
+          <h2 class="text-base font-bold text-white">⚖️ Mô phỏng Lựa chọn & Hậu quả nhanh</h2>
+          <a href="./quest-hub/index.html#decisions" class="text-xs text-cyan-400 hover:underline">Mở đầy đủ →</a>
+        </div>
+        <div id="quick-decision"></div>
+      </div>
+    </section>
+  </main>
+
+  <script defer src="./shared/core-engine.js"></script>
+  <script defer src="./js/dashboard.js"></script>
+</body>
+</html>

@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="vi" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>3D Bio Tracker — Đo lường Sức khỏe | Life OS</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/build/three.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+  <link rel="stylesheet" href="../shared/styles.css" />
+</head>
+<body class="antialiased selection:bg-cyan-500/30">
+  <div id="lifeos-navbar"></div>
+
+  <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-8">
+    <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
+      <div>
+        <span class="text-xs font-mono text-cyan-400 uppercase tracking-wider">Phân hệ 2 • /bio-tracker</span>
+        <h1 class="text-2xl sm:text-3xl font-bold text-white mt-1">🧬 Web Đo lường Sức khỏe (3D Bio Tracker)</h1>
+        <p class="text-sm text-slate-400 mt-1">Xoay mô hình 3D, bấm trực tiếp vào vùng cơ thể đang đau mỏi để cập nhật trạng thái & cách phục hồi.</p>
+      </div>
+      <div class="flex items-center gap-3 text-xs">
+        <span class="flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-sky-500/15 text-sky-300 border border-sky-500/30">● Bình thường</span>
+        <span class="flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-amber-500/15 text-amber-300 border border-amber-500/30">● Đau nhẹ (Cam)</span>
+        <span class="flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-rose-500/15 text-rose-300 border border-rose-500/30">● Cảnh báo (Đỏ)</span>
+      </div>
+    </div>
+
+    <!-- Main 3D Viewport + Body Part Editor -->
+    <section class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+      <!-- 3D Canvas -->
+      <div class="lg:col-span-7 glass-card p-4 relative flex flex-col">
+        <div class="flex items-center justify-between mb-2 px-2">
+          <span class="text-xs font-semibold text-slate-300">Mô hình Giải phẫu 3D Tương tác (Kéo để xoay • Cuộn để zoom • Click vùng cơ thể)</span>
+          <button id="btn-reset-cam" class="text-xs text-cyan-400 hover:underline">↺ Đặt lại góc nhìn</button>
+        </div>
+        <div id="bio-3d-container" class="w-full h-[460px] rounded-xl bg-slate-950/90 border border-slate-800 relative overflow-hidden cursor-grab active:cursor-grabbing">
+          <div id="hover-label" class="hidden absolute top-3 left-3 px-3 py-1.5 rounded-lg bg-slate-900/90 border border-cyan-500/40 text-xs font-semibold text-cyan-200 pointer-events-none z-10"></div>
+        </div>
+        <!-- Active Alerts Strip -->
+        <div id="active-alerts-strip" class="mt-3 flex flex-wrap gap-2"></div>
+      </div>
+
+      <!-- Body Part Inspector & Editor -->
+      <div class="lg:col-span-5 glass-card p-6 flex flex-col justify-between space-y-5">
+        <div>
+          <h2 class="text-base font-bold text-white mb-1">🩺 Chi tiết Vùng cơ thể</h2>
+          <p class="text-xs text-slate-400 mb-4">Chọn trực tiếp trên mô hình 3D hoặc từ danh sách bên dưới.</p>
+
+          <select id="part-select" class="w-full bg-slate-900 border border-slate-700 rounded-lg px-3 py-2 text-sm text-white mb-4 focus:outline-none focus:border-cyan-500"></select>
+
+          <form id="form-body-part" class="space-y-3">
+            <div>
+              <label class="block text-xs text-slate-400 mb-1">Trạng thái cảnh báo trực quan</label>
+              <div class="grid grid-cols-3 gap-2">
+                <label class="cursor-pointer">
+                  <input type="radio" name="part-status" value="normal" class="peer hidden" />
+                  <div class="text-center py-2 rounded-lg text-xs font-semibold border border-slate-700 bg-slate-900 text-slate-300 peer-checked:bg-sky-500/20 peer-checked:border-sky-400 peer-checked:text-sky-300">
+                    Bình thường
+                  </div>
+                </label>
+                <label class="cursor-pointer">
+                  <input type="radio" name="part-status" value="warning" class="peer hidden" />
+                  <div class="text-center py-2 rounded-lg text-xs font-semibold border border-slate-700 bg-slate-900 text-slate-300 peer-checked:bg-amber-500/20 peer-checked:border-amber-400 peer-checked:text-amber-300">
+                    Cam (Đau nhẹ)
+                  </div>
+                </label>
+                <label class="cursor-pointer">
+                  <input type="radio" name="part-status" value="critical" class="peer hidden" />
+                  <div class="text-center py-2 rounded-lg text-xs font-semibold border border-slate-700 bg-slate-900 text-slate-300 peer-checked:bg-rose-500/20 peer-checked:border-rose-400 peer-checked:text-rose-300">
+                    Đỏ (Cảnh báo)
+                  </div>
+                </label>
+              </div>
+            </div>
+
+            <div>
+              <label class="block text-xs text-slate-400 mb-1">Tình trạng ốm đau / Đau mỏi</label>
+              <textarea id="part-note" rows="2" placeholder="VD: Đau cổ tay phải do dùng chuột liên tục..." class="w-full bg-slate-900 border border-slate-700 rounded-lg px-3 py-2 text-sm text-white focus:outline-none focus:border-cyan-500"></textarea>
+            </div>
+
+            <div>
+              <label class="block text-xs text-slate-400 mb-1">Cách chữa / Phục hồi đã áp dụng</label>
+              <textarea id="part-recovery" rows="2" placeholder="VD: Đeo băng cổ tay, giãn cơ 10 phút, chườm ấm..." class="w-full bg-slate-900 border border-slate-700 rounded-lg px-3 py-2 text-sm text-white focus:outline-none focus:border-cyan-500"></textarea>
+            </div>
+
+            <button type="submit" class="w-full py-2.5 rounded-lg bg-cyan-500 hover:bg-cyan-400 text-slate-950 font-bold text-sm transition">
+              Lưu Trạng thái & Đồng bộ HP
+            </button>
+          </form>
+        </div>
+      </div>
+    </section>
+
+    <!-- Physical Metrics & Mental Stress -->
+    <section class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+      <!-- Weight, Height, BMI & Trend Chart -->
+      <div class="glass-card p-6 space-y-4">
+        <div class="flex items-center justify-between">
+          <h2 class="text-base font-bold text-white">📏 Theo dõi Cân nặng, Chiều cao & BMI</h2>
+          <span id="bmi-badge" class="text-xs font-bold px-2.5 py-1 rounded-full bg-emerald-500/15 text-emerald-300 border border-emerald-500/30">BMI: 22.1</span>
+        </div>
+
+        <form id="form-metrics" class="grid grid-cols-3 gap-3 items-end">
+          <div>
+            <label class="block text-xs text-slate-400 mb-1">Cân nặng (kg)</label>
+            <input id="input-weight" type="number" step="0.1" class="w-full bg-slate-900 border border-slate-700 rounded-lg px-3 py-2 text-sm text-white" />
+          </div>
+          <div>
+            <label class="block text-xs text-slate-400 mb-1">Chiều cao (cm)</label>
+            <input id="input-height" type="number" step="0.5" class="w-full bg-slate-900 border border-slate-700 rounded-lg px-3 py-2 text-sm text-white" />
+          </div>
+          <button type="submit" class="py-2 px-3 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-600 text-xs font-semibold text-white transition">
+            Cập nhật chỉ số
+          </button>
+        </form>
+
+        <div>
+          <div class="text-xs text-slate-400 mb-2">Biểu đồ biến thiên Cân nặng (kg) gần đây:</div>
+          <div id="weight-chart" class="w-full h-36 bg-slate-900/70 border border-slate-800 rounded-xl p-2"></div>
+        </div>
+      </div>
+
+      <!-- Mental Stress Meter -->
+      <div class="glass-card p-6 space-y-4 flex flex-col justify-between">
+        <div>
+          <div class="flex items-center justify-between mb-2">
+            <h2 class="text-base font-bold text-white">🧠 Thanh đo Mức độ Căng thẳng Tâm trí</h2>
+            <span id="stress-value-badge" class="text-sm font-bold text-cyan-300">32%</span>
+          </div>
+          <p class="text-xs text-slate-400 mb-4">Căng thẳng tâm trí cao sẽ làm giảm Hiệu suất Trí lực và tích lũy rủi ro mệt mỏi.</p>
+
+          <input id="input-stress" type="range" min="0" max="100" value="32" class="w-full accent-cyan-500 cursor-pointer" />
+          <div class="flex justify-between text-[11px] text-slate-500 mt-1 mb-4">
+            <span>0% (Thư thái)</span>
+            <span>50% (Cân bằng)</span>
+            <span>100% (Quá tải)</span>
+          </div>
+
+          <label class="block text-xs text-slate-400 mb-1">Ghi chú trạng thái tâm trí hôm nay</label>
+          <textarea id="input-mind-note" rows="3" class="w-full bg-slate-900 border border-slate-700 rounded-lg px-3 py-2 text-sm text-white focus:outline-none focus:border-cyan-500"></textarea>
+        </div>
+
+        <button id="btn-save-mind" class="w-full py-2.5 rounded-lg bg-violet-500 hover:bg-violet-400 text-slate-950 font-bold text-sm transition">
+          Cập nhật Tâm trí & Đồng bộ Life OS
+        </button>
+      </div>
+    </section>
+  </main>
+
+  <script defer src="../shared/core-engine.js"></script>
+  <script defer src="./bio-tracker.js"></script>
+</body>
+</html>
