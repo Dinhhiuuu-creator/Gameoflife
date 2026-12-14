@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="vi" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Quest Hub — Trò chơi Ngắn & Dài hạn | Life OS</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="../shared/styles.css" />
+</head>
+<body class="antialiased selection:bg-amber-500/30">
+  <div id="lifeos-navbar"></div>
+
+  <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-8">
+    <!-- Header -->
+    <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
+      <div>
+        <span class="text-xs font-mono text-amber-400 uppercase tracking-wider">Phân hệ 1 • /quest-hub</span>
+        <h1 class="text-2xl sm:text-3xl font-bold text-white mt-1">⚔️ Quest Hub: Trò chơi Ngắn & Dài hạn</h1>
+        <p class="text-sm text-slate-400 mt-1">Mọi nhiệm vụ đều đo bằng thời gian thực tế, có mục đích rõ ràng và đóng góp trực tiếp vào chiến dịch dài hạn.</p>
+      </div>
+      <div class="flex items-center gap-3">
+        <div class="glass-card px-4 py-2 text-xs">
+          <span class="text-slate-400">Credits khả dụng:</span>
+          <strong id="qh-credits" class="text-amber-300 text-sm ml-1">180 xu</strong>
+        </div>
+      </div>
+    </div>
+
+    <!-- Section 1: Short-term Quests + Timer & Create Form -->
+    <section class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+      <!-- Create Quest Form -->
+      <div class="glass-card p-6">
+        <h2 class="text-base font-bold text-white mb-4">➕ Tạo Trò chơi Ngắn hạn (Daily/Weekly)</h2>
+        <form id="form-new-quest" class="space-y-3">
+          <div>
+            <label class="block text-xs text-slate-400 mb-1">Tên nhiệm vụ *</label>
+            <input id="q-title" type="text" required placeholder="VD: Đọc 20 trang sách chuyên ngành" class="w-full bg-slate-900 border border-slate-700 rounded-lg px-3 py-2 text-sm text-white focus:outline-none focus:border-amber-500" />
+          </div>
+          <div class="grid grid-cols-2 gap-3">
+            <div>
+              <label class="block text-xs text-slate-400 mb-1">1. Thời lượng giới hạn (phút) *</label>
+              <input id="q-duration" type="number" min="5" max="360" value="30" required class="w-full bg-slate-900 border border-slate-700 rounded-lg px-3 py-2 text-sm text-white focus:outline-none focus:border-amber-500" />
+            </div>
+            <div>
+              <label class="block text-xs text-slate-400 mb-1">Loại</label>
+              <select id="q-type" class="w-full bg-slate-900 border border-slate-700 rounded-lg px-3 py-2 text-sm text-white focus:outline-none focus:border-amber-500">
+                <option value="daily">Daily Quest</option>
+                <option value="weekly">Weekly Quest</option>
+              </select>
+            </div>
+          </div>
+          <div>
+            <label class="block text-xs text-slate-400 mb-1">2. Mục tiêu cụ thể (Làm xong cái gì?) *</label>
+            <input id="q-goal" type="text" required placeholder="VD: Tóm tắt được 3 ý chính vào Notion" class="w-full bg-slate-900 border border-slate-700 rounded-lg px-3 py-2 text-sm text-white focus:outline-none focus:border-amber-500" />
+          </div>
+          <div>
+            <label class="block text-xs text-slate-400 mb-1">3. Mục đích (Tại sao phải làm nó?) *</label>
+            <input id="q-purpose" type="text" required placeholder="VD: Tránh làm theo quán tính, nâng tư duy hệ thống" class="w-full bg-slate-900 border border-slate-700 rounded-lg px-3 py-2 text-sm text-white focus:outline-none focus:border-amber-500" />
+          </div>
+          <div class="grid grid-cols-2 gap-3">
+            <div>
+              <label class="block text-xs text-slate-400 mb-1">Nhánh chỉ số</label>
+              <select id="q-branch" class="w-full bg-slate-900 border border-slate-700 rounded-lg px-3 py-2 text-sm text-white">
+                <option value="mind">🧠 Trí lực</option>
+                <option value="health">❤️ Sức khỏe</option>
+                <option value="social">🤝 Mối quan hệ</option>
+              </select>
+            </div>
+            <div>
+              <label class="block text-xs text-slate-400 mb-1">Đóng góp Chiến dịch</label>
+              <select id="q-campaign" class="w-full bg-slate-900 border border-slate-700 rounded-lg px-3 py-2 text-sm text-white"></select>
+            </div>
+          </div>
+          <button type="submit" class="w-full py-2.5 rounded-lg bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold text-sm transition">
+            Thêm Nhiệm vụ
+          </button>
+        </form>
+      </div>
+
+      <!-- Active Quests List with Live Countdown -->
+      <div class="lg:col-span-2 glass-card p-6">
+        <div class="flex items-center justify-between mb-4">
+          <h2 class="text-base font-bold text-white">⏱️ Nhiệm vụ đang hoạt động & Bộ đếm ngược</h2>
+          <span class="text-xs text-slate-400">Bắt buộc đủ 3 thông số: Thời lượng • Mục tiêu • Mục đích</span>
+        </div>
+        <div id="quests-list" class="space-y-4"></div>
+      </div>
+    </section>
+
+    <!-- Section 2: Main Campaigns (Long-term) -->
+    <section class="glass-card p-6">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-4">
+        <div>
+          <h2 class="text-base font-bold text-white">🏔️ Trò chơi Dài hạn (Main Campaigns • 6 tháng – vài năm)</h2>
+          <p class="text-xs text-slate-400">Mỗi trò chơi ngắn hạn hoàn thành sẽ cộng % tiến độ vào thanh kinh nghiệm chiến dịch tương ứng.</p>
+        </div>
+      </div>
+      <div id="campaigns-list" class="grid grid-cols-1 md:grid-cols-3 gap-4"></div>
+    </section>
+
+    <!-- Section 3: Decision-Consequence Engine & Guilt-Free Reward Store -->
+    <section id="decisions" class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+      <!-- Decision-Consequence Engine -->
+      <div class="glass-card p-6">
+        <h2 class="text-base font-bold text-white mb-1">⚖️ Mô phỏng Lựa chọn & Hậu quả</h2>
+        <p class="text-xs text-slate-400 mb-4">Xem dự báo tác động lượng hóa trước khi bấm xác nhận.</p>
+        <div id="decisions-list" class="space-y-4"></div>
+      </div>
+
+      <!-- Guilt-Free Reward Store -->
+      <div class="glass-card p-6">
+        <div class="flex items-center justify-between mb-1">
+          <h2 class="text-base font-bold text-white">🎁 Cửa hàng Phần thưởng (Guilt-Free Store)</h2>
+        </div>
+        <p class="text-xs text-slate-400 mb-3">Luật bất di bất dịch: <strong class="text-emerald-400">Không gây hại cho bản thân và người khác</strong>.</p>
+        <label class="flex items-center gap-2 text-xs text-slate-300 bg-slate-900/80 border border-slate-800 rounded-lg p-2.5 mb-4 cursor-pointer">
+          <input id="safe-rule-check" type="checkbox" checked class="rounded text-emerald-500 focus:ring-0" />
+          <span>Tôi xác nhận phần thưởng sắp mua không gây hại cho bản thân và người khác.</span>
+        </label>
+        <div id="rewards-list" class="grid grid-cols-1 sm:grid-cols-2 gap-3 mb-4"></div>
+        <div class="border-t border-slate-800 pt-3">
+          <div class="text-xs font-semibold text-slate-400 mb-2">Lịch sử đổi thưởng gần đây:</div>
+          <div id="reward-history" class="space-y-1.5 max-h-32 overflow-y-auto text-xs text-slate-400"></div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script defer src="../shared/core-engine.js"></script>
+  <script defer src="./quest-hub.js"></script>
+</body>
+</html>
